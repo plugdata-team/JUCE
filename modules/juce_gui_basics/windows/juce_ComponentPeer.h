@@ -88,6 +88,9 @@ public:
                                                                            application otherwise uses Wayland. Use this for a window that
                                                                            will embed X11 windows, such as a hosted plugin's editor, since
                                                                            a Wayland window cannot contain them (Linux and BSD only). */
+        windowSkipsCoreGraphicsRendering                = (1 << 13),  /**< Indicates that a native child view (e.g. a Metal layer) draws all of the
+                                                                           window's content, so the peer never paints it and keeps no backing store
+                                                                           for it (macOS only). */
         windowIsSemiTransparent                         = (1 << 30)   /**< Not intended for public use - makes a window transparent. */
 
     };

@@ -2402,6 +2402,14 @@ struct JuceNSViewClass final : public NSViewComponentPeerWrapper<ObjCClass<NSVie
             return owner == nullptr || owner->getComponent().isOpaque();
         });
 
+        addMethod (@selector (wantsUpdateLayer), [] (id self, SEL)
+        {
+            auto* owner = getOwner (self);
+            return owner != nullptr && (owner->getStyleFlags() & ComponentPeer::windowSkipsCoreGraphicsRendering) != 0;
+        });
+
+        addMethod (@selector (updateLayer), [] (id, SEL) {});
+
         addMethod (@selector (updateTrackingAreas), [] (id self, SEL)
         {
             sendSuperclassMessage<void> (self, @selector (updateTrackingAreas));
