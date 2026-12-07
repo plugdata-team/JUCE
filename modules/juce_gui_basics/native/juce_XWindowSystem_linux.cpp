@@ -422,7 +422,9 @@ namespace Keys
         WheelUp = 4,
         WheelDown = 5,
         BackButton = 6,
-        ForwardButton = 7
+        ForwardButton = 7,
+        WheelLeft = 8,
+        WheelRight = 9
     };
 
     static int AltMask = 0;
@@ -3350,7 +3352,7 @@ void XWindowSystem::removeWindowDecorations (::Window windowH) const
 
     hints = XWindowSystemUtilities::Atoms::getIfExists (display, "_KDE_NET_WM_WINDOW_TYPE_OVERRIDE");
 
-    if (hints != None)
+    if (hints != None && atoms.windowType != None)
     {
         XWindowSystemUtilities::ScopedXLock xLock;
         xchangeProperty (windowH, atoms.windowType, XA_ATOM, 32, &hints, 1);
@@ -3466,8 +3468,8 @@ void XWindowSystem::initialisePointerMap()
                                             Keys::RightButton,
                                             Keys::WheelUp,
                                             Keys::WheelDown,
-                                            Keys::NoButton,
-                                            Keys::NoButton,
+                                            Keys::WheelLeft,
+                                            Keys::WheelRight,
                                             Keys::BackButton,
                                             Keys::ForwardButton };
     static_assert (std::size (moreButtons) >= std::size (decltype (pointerMap){}));
@@ -3917,11 +3919,11 @@ void XWindowSystem::handleKeyReleaseEvent (X11ComponentPeer* peer, const XKeyEve
     }
 }
 
-void XWindowSystem::handleWheelEvent (X11ComponentPeer* peer, int64 eventTime, Point<float> logicalMousePos, float amount) const
+void XWindowSystem::handleWheelEvent (X11ComponentPeer* peer, int64 eventTime, Point<float> logicalMousePos, float amountX, float amountY) const
 {
     MouseWheelDetails wheel;
-    wheel.deltaX = 0.0f;
-    wheel.deltaY = amount;
+    wheel.deltaX = amountX;
+    wheel.deltaY = amountY;
     wheel.isReversed = false;
     wheel.isSmooth = false;
     wheel.isInertial = false;
@@ -3951,8 +3953,10 @@ void XWindowSystem::handleButtonPressEvent (X11ComponentPeer* peer, int state, i
 
         switch (pointerMap[mapIndex])
         {
-            case Keys::WheelUp:         handleWheelEvent (peer, eventTime, eventPos,  50.0f / 256.0f); break;
-            case Keys::WheelDown:       handleWheelEvent (peer, eventTime, eventPos, -50.0f / 256.0f); break;
+            case Keys::WheelUp:         handleWheelEvent (peer, eventTime, eventPos, 0.0f,  50.0f / 256.0f); break;
+            case Keys::WheelDown:       handleWheelEvent (peer, eventTime, eventPos, 0.0f, -50.0f / 256.0f); break;
+            case Keys::WheelLeft:       handleWheelEvent (peer, eventTime, eventPos,  50.0f / 256.0f, 0.0f); break;
+            case Keys::WheelRight:      handleWheelEvent (peer, eventTime, eventPos, -50.0f / 256.0f, 0.0f); break;
             case Keys::LeftButton:      handleButtonPressEvent (peer, eventTime, eventPos, ModifierKeys::leftButtonModifier); break;
             case Keys::RightButton:     handleButtonPressEvent (peer, eventTime, eventPos, ModifierKeys::rightButtonModifier); break;
             case Keys::MiddleButton:    handleButtonPressEvent (peer, eventTime, eventPos, ModifierKeys::middleButtonModifier); break;
@@ -4327,7 +4331,7 @@ void XWindowSystem::handleXEmbedMessage (X11ComponentPeer* peer, XClientMessageE
         case 0:   // XEMBED_EMBEDDED_NOTIFY
             peer->setParentWindow ((::Window) clientMsg.data.l[3]);
             peer->updateWindowBounds();
-            peer->getComponent().setBounds (peer->getBounds());
+            peer->handleMovedOrResized();
             break;
         case 4:   // XEMBED_FOCUS_IN
             handleFocusInEvent (peer);
