@@ -737,7 +737,8 @@ public:
             {
                 if (outputDevice == nullptr || outputDevice->handle == nullptr)
                 {
-                    JUCE_ALSA_FAILED (snd_pcm_wait (inputDevice->handle, 2000));
+                    // An xrun here is recovered below: recording it as an error would make open() fail
+                    snd_pcm_wait (inputDevice->handle, 2000);
 
                     if (threadShouldExit())
                         break;
@@ -784,7 +785,7 @@ public:
 
             if (outputDevice != nullptr && outputDevice->handle != nullptr)
             {
-                JUCE_ALSA_FAILED (snd_pcm_wait (outputDevice->handle, 2000));
+                snd_pcm_wait (outputDevice->handle, 2000);
 
                 if (threadShouldExit())
                     break;
