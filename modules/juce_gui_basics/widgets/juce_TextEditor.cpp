@@ -1933,6 +1933,11 @@ bool TextEditor::keyPressed (const KeyPress& key)
             escapePressed();
             return consumeEscAndReturnKeys;
         }
+        // A shortcut can still carry a text character (ctrl+1 on Linux), so don't type it
+        else if (key.getModifiers().isCommandDown() && ! key.getModifiers().isAltDown())
+        {
+            return false;
+        }
         else if (key.getTextCharacter() >= ' '
                   || (tabKeyUsed && (key.getTextCharacter() == '\t')))
         {
