@@ -4090,6 +4090,25 @@ private:
             case WM_ERASEBKGND:
                 return 1;
 
+            case WM_GETMINMAXINFO:
+            {
+                // A maximised window without a native titlebar would otherwise cover the whole monitor, taskbar included
+                if (hasTitleBar() || isKioskMode())
+                    break;
+
+                const auto monitor = MonitorFromWindow (hwnd, MONITOR_DEFAULTTONEAREST);
+                MONITORINFO info{};
+                info.cbSize = sizeof (info);
+
+                if (monitor == nullptr || ! GetMonitorInfo (monitor, &info))
+                    break;
+
+                auto* mmi = (MINMAXINFO*) lParam;
+                mmi->ptMaxPosition = { info.rcWork.left - info.rcMonitor.left, info.rcWork.top - info.rcMonitor.top };
+                mmi->ptMaxSize = { info.rcWork.right - info.rcWork.left, info.rcWork.bottom - info.rcWork.top };
+                return 0;
+            }
+
             case WM_NCCALCSIZE:
             {
                 // If we're using the native titlebar, then the default window proc behaviour will
@@ -4100,8 +4119,8 @@ private:
                 auto* param = (RECT*) lParam;
 
                 // If we're not using a native titlebar, and the window is maximised, then the
-                // proposed window may be a bit bigger than the available space. Remove the padding
-                // so that the client area exactly fills the available space.
+                // proposed window may be a bit bigger than the available space (or cover the taskbar).
+                // Use the work area so that the client area exactly fills the available space.
                 if (isFullScreen())
                 {
                     const auto monitor = MonitorFromRect (param, MONITOR_DEFAULTTONULL);
@@ -4113,14 +4132,7 @@ private:
                     info.cbSize = sizeof (info);
                     GetMonitorInfo (monitor, &info);
 
-                    const auto padX = info.rcMonitor.left - param->left;
-                    const auto padY = info.rcMonitor.top - param->top;
-
-                    param->left  += padX;
-                    param->right -= padX;
-
-                    param->top    += padY;
-                    param->bottom -= padY;
+                    *param = info.rcWork;
                 }
 
                 return 0;
