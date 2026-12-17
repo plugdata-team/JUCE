@@ -382,6 +382,7 @@ private:
     String localClipboardContent;
 
     Point<int> parentScreenPosition;
+    mutable std::pair<unsigned int, ::Time> autoRepeatRelease;
 
     // A click that another client forwards to one of our windows carries its position on the
     // screen, but the X server hasn't seen the pointer there. Under Xwayland the server only

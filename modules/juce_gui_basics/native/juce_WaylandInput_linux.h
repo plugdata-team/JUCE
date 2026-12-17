@@ -81,7 +81,7 @@ struct WaylandInputHandlerListener : WaylandPopupParentListener
     // Return the surface that should receive those key events instead.
     virtual wl_surface* getKeyEventFallbackSurface() const = 0;
     virtual void keyStateChanged (bool isDown) = 0;
-    virtual void keyPressed (int keyCode, juce_wchar character) = 0;
+    virtual void keyPressed (int keyCode, juce_wchar character, bool isAutoRepeat) = 0;
 };
 
 //==============================================================================

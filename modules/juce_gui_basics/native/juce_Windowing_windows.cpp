@@ -1985,7 +1985,7 @@ public:
         // can use the plain keystroke event
 
         if (msg.message == WM_KEYDOWN || msg.message == WM_SYSKEYDOWN)
-            return peer->doKeyDown (msg.wParam);
+            return peer->doKeyDown (msg.wParam, msg.lParam);
 
         return peer->doKeyUp (msg.wParam);
     }
@@ -3255,9 +3255,10 @@ private:
                 || Component::getCurrentlyModalComponent() != nullptr;
     }
 
-    bool doKeyDown (const WPARAM key)
+    bool doKeyDown (const WPARAM key, const LPARAM flags)
     {
         updateKeyModifiers();
+        const auto isRepeat = (flags & (1 << 30)) != 0;
         bool used = false;
 
         switch (key)
@@ -3316,7 +3317,7 @@ private:
             case VK_F23:
             case VK_F24:
                 used = handleKeyUpOrDown (true);
-                used = handleKeyPress (extendedKeyModifier | (int) key, 0) || used;
+                used = handleKeyPress (extendedKeyModifier | (int) key, 0, isRepeat) || used;
                 break;
 
             default:
@@ -3337,7 +3338,7 @@ private:
                         if (ToUnicode ((UINT) key, scanCode, keyState, text, 8, 0) != 1)
                             text[0] = 0;
 
-                        used = handleKeyPress ((int) LOWORD (keyChar), (juce_wchar) text[0]) || used;
+                        used = handleKeyPress ((int) LOWORD (keyChar), (juce_wchar) text[0], isRepeat) || used;
                     }
                 }
 
@@ -3390,7 +3391,7 @@ private:
                 textChar = 0;
         }
 
-        return handleKeyPress (key, textChar);
+        return handleKeyPress (key, textChar, (flags & (1 << 30)) != 0);
     }
 
     void forwardMessageToParent (UINT message, WPARAM wParam, LPARAM lParam) const
@@ -4258,7 +4259,7 @@ private:
             //==============================================================================
             case WM_KEYDOWN:
             case WM_SYSKEYDOWN:
-                if (doKeyDown (wParam))
+                if (doKeyDown (wParam, lParam))
                     return 0;
 
                 forwardMessageToParent (message, wParam, lParam);

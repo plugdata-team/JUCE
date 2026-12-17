@@ -2168,10 +2168,10 @@ private:
             refreshTextInputState();
     }
 
-    void keyPressed (int keyCode, juce_wchar character) override
+    void keyPressed (int keyCode, juce_wchar character, bool isAutoRepeat) override
     {
         const WeakReference<WaylandComponentPeer> deletionChecker { this };
-        handleKeyPress (keyCode, character);
+        handleKeyPress (keyCode, character, isAutoRepeat);
 
         if (deletionChecker != nullptr)
             refreshTextInputState();

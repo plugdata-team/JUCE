@@ -35,8 +35,8 @@
 namespace juce
 {
 
-KeyPress::KeyPress (int code, ModifierKeys m, juce_wchar textChar) noexcept
-    : keyCode (code), mods (m), textCharacter (textChar)
+KeyPress::KeyPress (int code, ModifierKeys m, juce_wchar textChar, bool isAutoRepeat) noexcept
+    : keyCode (code), mods (m), textCharacter (textChar), autoRepeat (isAutoRepeat)
 {
 }
 

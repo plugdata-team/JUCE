@@ -1254,7 +1254,7 @@ void WaylandInputHandler::onKey (uint32_t serial, uint32_t, uint32_t key, uint32
         // Application code run by keyStateChanged() may remove the key-event target.
         if (translation.keyPressed)
             if (auto* target = findKeyEventTarget())
-                target->keyPressed (translation.keyCode, unicodeChar);
+                target->keyPressed (translation.keyCode, unicodeChar, repeated);
 
         // Stop if a compositor sends repeated states after announcing a repeat rate of 0.
         if (repeated)
@@ -1330,7 +1330,7 @@ void WaylandInputHandler::timerCallback()
     startTimer (repeatIntervalMs);
 
     if (auto* target = findKeyEventTarget(); target != nullptr && repeatKey.has_value())
-        target->keyPressed (repeatKey->keyCode, repeatKey->character);
+        target->keyPressed (repeatKey->keyCode, repeatKey->character, true);
     else
         stopKeyRepeat();
 }
@@ -1645,7 +1645,7 @@ struct TestInputListener final : WaylandInputHandlerListener
     bool canReceiveKeyboardFocus() const override { return visible && ! ignoresKeys; }
     wl_surface* getKeyEventFallbackSurface() const override { return keyEventFallbackSurface; }
     void keyStateChanged (bool) override { ++keyStateChanges; }
-    void keyPressed (int, juce_wchar) override { ++keyPresses; }
+    void keyPressed (int, juce_wchar, bool) override { ++keyPresses; }
     wl_surface* getToplevelSurface() const override { return toplevelSurface; }
     std::optional<WaylandPopupParentCandidate> getPopupParentCandidate() const override { return candidate; }
     void popupGrabStarted (Component&) override {}

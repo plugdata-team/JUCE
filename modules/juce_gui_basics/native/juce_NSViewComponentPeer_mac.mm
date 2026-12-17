@@ -1083,6 +1083,7 @@ public:
         {
             if (isKeyDown)
             {
+                const auto isRepeat = [ev type] == NSEventTypeKeyDown && [ev isARepeat];
                 bool used = false;
 
                 for (auto textCharacter : unicode)
@@ -1109,7 +1110,7 @@ public:
                     }
 
                     used |= handleKeyUpOrDown (true);
-                    used |= handleKeyPress (keyCode, textCharacter);
+                    used |= handleKeyPress (keyCode, textCharacter, isRepeat);
                 }
 
                 return used;

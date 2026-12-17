@@ -3845,6 +3845,8 @@ void XWindowSystem::handleKeyPressEvent (X11ComponentPeer* peer, XKeyEvent& keyE
     bool keyDownChange = false;
     KeySym sym;
 
+    const auto isRepeat = std::exchange (autoRepeatRelease, {}) == std::pair { keyEvent.keycode, keyEvent.time };
+
     {
         XWindowSystemUtilities::ScopedXLock xLock;
         updateKeyStates ((int) keyEvent.keycode, true);
@@ -3877,7 +3879,7 @@ void XWindowSystem::handleKeyPressEvent (X11ComponentPeer* peer, XKeyEvent& keyE
         peer->handleKeyUpOrDown (true);
 
     if (keyPressed)
-        peer->handleKeyPress (keyCode, unicodeChar);
+        peer->handleKeyPress (keyCode, unicodeChar, isRepeat);
 }
 
 void XWindowSystem::handleKeyReleaseEvent (X11ComponentPeer* peer, const XKeyEvent& keyEvent) const
@@ -3898,7 +3900,11 @@ void XWindowSystem::handleKeyReleaseEvent (X11ComponentPeer* peer, const XKeyEve
         return false;
     }();
 
-    if (! isKeyReleasePartOfAutoRepeat)
+    if (isKeyReleasePartOfAutoRepeat)
+    {
+        autoRepeatRelease = { keyEvent.keycode, keyEvent.time };
+    }
+    else
     {
         updateKeyStates ((int) keyEvent.keycode, false);
         KeySym sym;

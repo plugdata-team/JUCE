@@ -407,7 +407,7 @@ public:
         For keycode info, see the KeyPress class.
         Returns true if the keystroke was used.
     */
-    bool handleKeyPress (int keyCode, juce_wchar textCharacter);
+    bool handleKeyPress (int keyCode, juce_wchar textCharacter, bool isAutoRepeat = false);
 
     /** Called when a key is pressed.
         Returns true if the keystroke was used.

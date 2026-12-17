@@ -205,11 +205,12 @@ Component* ComponentPeer::getTargetForKeyPress()
     return c;
 }
 
-bool ComponentPeer::handleKeyPress (const int keyCode, const juce_wchar textCharacter)
+bool ComponentPeer::handleKeyPress (const int keyCode, const juce_wchar textCharacter, const bool isAutoRepeat)
 {
     return handleKeyPress (KeyPress (keyCode,
                                      ModifierKeys::getCurrentModifiers().withoutMouseButtons(),
-                                     textCharacter));
+                                     textCharacter,
+                                     isAutoRepeat));
 }
 
 bool ComponentPeer::handleKeyPress (const KeyPress& keyInfo)
