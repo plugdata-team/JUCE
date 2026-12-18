@@ -316,9 +316,11 @@ public:
         WaylandProtocol::xdgToplevelResize (xdgToplevel.get(), &seat, serial, resizeEdge);
     }
 
-    void contentResized (Point<int>) override
+    void contentResized (Point<int> contentSize) override
     {
-        // xdg-shell gets the new content size from the next surface commit.
+        // Without an explicit geometry, the compositor includes subsurfaces in the window bounds, so a
+        // subsurface that extends outside the window would move it. Takes effect with the next surface commit.
+        WaylandProtocol::xdgSurfaceSetWindowGeometry (xdgSurface.get(), 0, 0, contentSize.x, contentSize.y);
     }
 
 private:
@@ -351,7 +353,7 @@ private:
             hasState (WaylandProtocol::xdgToplevelStateResizing)
         };
 
-        delegate.prepareToplevelConfigure (info);
+        contentResized (delegate.prepareToplevelConfigure (info));
         WaylandProtocol::xdgSurfaceAckConfigure (xdgSurface.get(), *lastConfigureSerial);
         delegate.finishToplevelConfigure();
     }
