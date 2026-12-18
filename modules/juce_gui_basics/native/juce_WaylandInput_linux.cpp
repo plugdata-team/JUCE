@@ -618,9 +618,20 @@ std::optional<WaylandCursor::PointerTarget> WaylandInputHandler::getCursorTarget
 {
     if (pointer == nullptr
         || getExternalDragCursorTarget().has_value()
-        || ! pointerFocus.has_value()
-        || pointerFocus->surface != surface)
+        || ! pointerFocus.has_value())
         return std::nullopt;
+
+    // The component under the mouse can be in another surface of the same window, if the surface that has
+    // pointer focus is transparent to the mouse at that position, like in the shadow around a popup.
+    if (pointerFocus->surface != surface)
+    {
+        const auto* listener = findListenerForSurface (surface);
+
+        if (listener == nullptr
+            || listener->getToplevelSurface() == nullptr
+            || listener->getToplevelSurface() != pointerFocus->listener.getToplevelSurface())
+            return std::nullopt;
+    }
 
     return WaylandCursor::PointerTarget { pointer.get(), pointerFocus->serial, pointerFocus->listener.getPointerCursorScale() };
 }
